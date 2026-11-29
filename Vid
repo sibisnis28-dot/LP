@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07090d">
+  <meta name="description" content="Simple professional video player">
+  <title>Ghetto – Simple & Free Video Hosting</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2307090d'/%3E%3Cpolygon points='39,27 78,50 39,73' fill='%23fff'/%3E%3C/svg%3E">
+  <style>
+:root{
+  --bg:#07090d;
+  --bg-soft:#0b0e14;
+  --panel:rgba(18,22,30,.82);
+  --panel-strong:#11161f;
+  --panel-hover:#171d27;
+  --line:rgba(255,255,255,.085);
+  --line-strong:rgba(255,255,255,.14);
+  --text:#f7f9fc;
+  --muted:#8e99a9;
+  --muted-2:#687385;
+  --accent:#42b8ff;
+  --accent-2:#178ee0;
+  --success:#48d597;
+  --danger:#ff6670;
+  --shadow:0 30px 90px rgba(0,0,0,.48);
+  --radius-xl:24px;
+  --radius-lg:18px;
+  --radius-md:13px;
+}
+
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
+  "Segoe UI",Roboto,Arial,sans-serif;
+  background:
+    radial-gradient(circle at 50% -15%,rgba(48,119,170,.16),transparent 34rem),
+    radial-gradient(circle at 8% 38%,rgba(37,75,105,.08),transparent 28rem),
+    var(--bg);
+  overflow-x:hidden;
+}
+button{font:inherit}
+.site{min-height:100vh;display:flex;flex-direction:column}
+
+/* HEADER */
+.header{
+  height:72px;display:flex;align-items:center;
+  position:sticky;top:0;z-index:100;
+  background:rgba(7,9,13,.78);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(20px) saturate(140%);
+}
+.header::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(66,184,255,.24),transparent);
+}
+.header-inner{
+  width:min(1240px,calc(100% - 40px));margin:auto;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:12px;color:var(--text);
+  text-decoration:none;font-size:16px;font-weight:750;letter-spacing:-.25px;
+}
+.brand-icon{
+  width:38px;height:38px;display:grid;place-items:center;border-radius:12px;
+  background:linear-gradient(145deg,#1b2633,#0f141c);
+  border:1px solid var(--line-strong);
+  box-shadow:inset 0 1px rgba(255,255,255,.07),0 8px 24px rgba(0,0,0,.22);
+}
+.brand-icon svg{width:19px;height:19px;fill:#fff}
+.header-label{
+  color:#7e8999;font-size:12px;font-weight:600;letter-spacing:.02em;
+}
+
+/* MAIN */
+.main{
+  flex:1;width:min(1240px,calc(100% - 40px));margin:0 auto;
+  padding:42px 0 64px;
+}
+.player-layout{
+  display:grid;grid-template-columns:minmax(0,1fr) 310px;
+  gap:30px;align-items:start;
+}
+.player-column{min-width:0}
+
+/* VIDEO */
+.player-card{
+  width:100%;padding:9px;border-radius:var(--radius-xl);
+  background:linear-gradient(145deg,rgba(28,34,44,.96),rgba(11,14,20,.98));
+  border:1px solid var(--line-strong);
+  box-shadow:var(--shadow),inset 0 1px rgba(255,255,255,.045);
+}
+.video-shell{
+  position:relative;width:100%;aspect-ratio:9/16;
+  max-height:min(78vh,900px);background:#030507;overflow:hidden;
+  border-radius:17px;isolation:isolate;
+  box-shadow:0 0 0 1px rgba(0,0,0,.7);
+}
+#videoPlayer{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  background:#030507;object-fit:contain;
+}
+#videoPlayer.preview{opacity:0}
+.video-overlay{position:absolute;inset:0;pointer-events:none;z-index:5}
+.video-top-fade{
+  position:absolute;inset:0 0 auto;height:150px;
+  background:linear-gradient(to bottom,rgba(0,0,0,.58),transparent);
+}
+.video-bottom-fade{
+  position:absolute;inset:auto 0 0;height:170px;
+  background:linear-gradient(to top,rgba(0,0,0,.76),transparent);
+}
+
+/* PLAY */
+#playButton{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:78px;height:78px;padding:0;border:1px solid rgba(255,255,255,.24);
+  border-radius:50%;background:rgba(25,157,225,.96);
+  display:none;align-items:center;justify-content:center;cursor:pointer;z-index:20;
+  box-shadow:0 14px 50px rgba(0,0,0,.42),0 0 0 8px rgba(66,184,255,.08);
+  transition:transform .2s ease,background .2s ease,box-shadow .2s ease;
+}
+#playButton::after{
+  content:"";width:0;height:0;border-top:12px solid transparent;
+  border-bottom:12px solid transparent;border-left:19px solid #fff;margin-left:5px;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.15));
+}
+#playButton:hover{
+  transform:translate(-50%,-50%) scale(1.07);
+  background:var(--accent);box-shadow:0 18px 55px rgba(0,0,0,.48),0 0 0 10px rgba(66,184,255,.09);
+}
+#playButton:active{transform:translate(-50%,-50%) scale(.98)}
+
+#duration{
+  position:absolute;left:20px;bottom:18px;z-index:30;color:#fff;
+  font-size:13px;line-height:1;font-weight:700;letter-spacing:.01em;
+  text-shadow:0 2px 8px #000;pointer-events:none;
+  padding:7px 9px;border-radius:8px;background:rgba(0,0,0,.32);
+  border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(8px);
+}
+#loading{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.18);
+  border-top-color:#fff;animation:spin .8s linear infinite;display:none;z-index:40;
+}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+#homeIcon{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:76px;height:76px;border-radius:22px;background:rgba(22,28,37,.9);
+  border:1px solid var(--line-strong);display:none;align-items:center;
+  justify-content:center;z-index:15;box-shadow:0 20px 60px rgba(0,0,0,.4);
+  backdrop-filter:blur(14px);
+}
+#homeIcon svg{width:38px;height:38px}
+
+/* ERROR */
+#errorPage{
+  position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:30px;
+  background:
+    radial-gradient(circle at 50% 42%,rgba(55,68,84,.16),transparent 18rem),
+    #080b10;
+  z-index:50;
+}
+.error-icon{width:58px;height:58px;margin-bottom:18px;opacity:.88}
+#errorPage h1{margin:0 0 9px;font-size:25px;line-height:1.2;letter-spacing:-.5px}
+#errorPage p{max-width:390px;margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+
+/* INFO */
+.video-info{padding:22px 3px 0}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:7px;color:var(--accent);
+  font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;
+  margin-bottom:9px;
+}
+.eyebrow::before{
+  content:"";width:18px;height:2px;border-radius:10px;background:var(--accent);
+  box-shadow:0 0 12px rgba(66,184,255,.4);
+}
+.video-title{
+  margin:0;font-size:clamp(22px,3vw,30px);line-height:1.18;
+  letter-spacing:-.7px;font-weight:760;
+}
+.video-description{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.6;max-width:720px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:19px}
+.action-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid var(--line-strong);background:rgba(17,22,30,.9);
+  color:var(--text);border-radius:11px;padding:10px 15px;cursor:pointer;
+  font-size:13px;font-weight:650;transition:.18s ease;
+  box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+.action-button:hover{
+  background:var(--panel-hover);border-color:rgba(255,255,255,.2);
+  transform:translateY(-1px);
+}
+.action-button:active{transform:translateY(0)}
+
+/* SIDEBAR */
+.side-column{display:flex;flex-direction:column;gap:14px}
+.side-card{
+  position:relative;overflow:hidden;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius-lg);padding:20px;
+  box-shadow:0 16px 45px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.025);
+  backdrop-filter:blur(16px);
+}
+.side-card::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);
+}
+.side-title{margin:0 0 9px;font-size:14px;letter-spacing:-.1px}
+.side-text{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.status{
+  display:flex;align-items:center;gap:9px;color:#a4afbd;font-size:12px;font-weight:600;
+}
+.status-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--success);
+  box-shadow:0 0 0 4px rgba(72,213,151,.08),0 0 13px rgba(72,213,151,.45);
+}
+
+/* AD / HISTATS */
+#ad-container{display:none;width:100%;margin:0 0 14px;text-align:center;overflow:hidden}
+#ad-slot{min-height:50px;display:flex;align-items:center;justify-content:center}
+#histats-container{display:none;width:1px;height:1px;overflow:hidden}
+
+/* FOOTER */
+.footer{
+  width:min(1240px,calc(100% - 40px));margin:0 auto;padding:18px 0 30px;
+  color:#5e6877;font-size:11px;text-align:center;border-top:1px solid rgba(255,255,255,.035);
+}
+
+/* FOCUS */
+button:focus-visible,a:focus-visible{
+  outline:2px solid var(--accent);outline-offset:3px;
+}
+
+/* RESPONSIVE */
+@media(max-width:960px){
+  .player-layout{grid-template-columns:1fr}
+  .side-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .header{height:62px}
+  .header-inner,.main,.footer{width:min(100% - 20px,1240px)}
+  .header-label{display:none}
+  .brand{font-size:15px}
+  .brand-icon{width:35px;height:35px;border-radius:11px}
+  .main{padding:14px 0 38px}
+  .player-card{padding:6px;border-radius:17px}
+  .video-shell{border-radius:12px}
+  #playButton{width:68px;height:68px}
+  #duration{left:15px;bottom:14px}
+  .video-info{padding-top:17px}
+  .video-title{font-size:22px}
+  .actions{gap:8px}
+  .action-button{padding:9px 12px}
+  .side-column{grid-template-columns:1fr}
+}
+
+/* Clean player-only layout */
+.video-info,
+.side-column {
+  display: none !important;
+}
+
+
+/* ===== CENTERED VIDEO PLAYER ===== */
+.main{
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:42px 24px 64px;
+}
+
+.player-layout{
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  width:100%;
+}
+
+.player-column{
+  width:min(760px, 100%);
+  min-width:0;
+}
+
+.player-card{
+  width:100%;
+  margin:0 auto;
+}
+
+.video-shell{
+  margin:0 auto;
+  width:100%;
+}
+
+/* Keep the video itself perfectly centered inside the player */
+#videoPlayer{
+  left:50%;
+  top:50%;
+  right:auto;
+  bottom:auto;
+  width:100%;
+  height:100%;
+  transform:translate(-50%,-50%);
+}
+
+/* Remove hidden sidebar/info from affecting layout */
+.video-info,
+.side-column{
+  display:none !important;
+}
+
+@media(max-width:620px){
+  .main{
+    width:100%;
+    padding:14px 10px 38px;
+  }
+
+  .player-column{
+    width:100%;
+  }
+
+  .player-card{
+    width:100%;
+  }
+
+  .video-shell{
+    width:100%;
+  }
+}
+
+
+/* ===== SHARE / COPY TOOLBAR ===== */
+.video-info{
+  display:block !important;
+  padding:18px 0 0;
+  text-align:center;
+}
+
+.video-info .eyebrow,
+.video-info .video-title,
+.video-info .video-description{
+  display:none !important;
+}
+
+.video-info .actions{
+  display:flex !important;
+  justify-content:flex-start;
+  align-items:center;
+  gap:10px;
+  margin:0;
+}
+
+.video-info .action-button{
+  min-width:118px;
+  min-height:42px;
+  padding:10px 17px;
+  border-radius:12px;
+  background:linear-gradient(145deg,#151c26,#0f141c);
+  border:1px solid rgba(255,255,255,.12);
+  color:#f5f7fa;
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.01em;
+  box-shadow:
+    0 8px 24px rgba(0,0,0,.20),
+    inset 0 1px rgba(255,255,255,.05);
+}
+
+.video-info .action-button:hover{
+  background:linear-gradient(145deg,#1b2734,#121923);
+  border-color:rgba(66,184,255,.32);
+  box-shadow:
+    0 10px 28px rgba(0,0,0,.26),
+    0 0 0 3px rgba(66,184,255,.06);
+}
+
+.video-info .action-button:active{
+  transform:scale(.97);
+}
+
+@media(max-width:620px){
+  .video-info{
+    padding-top:13px;
+  }
+
+  .video-info .actions{
+    gap:8px;
+  }
+
+  .video-info .action-button{
+    min-width:110px;
+    min-height:40px;
+    padding:9px 14px;
+  }
+}
+
+
+/* ===== AGE VERIFICATION ===== */
+#ageGate{
+  position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  padding:20px;background:rgba(3,5,8,.88);backdrop-filter:blur(14px);
+}
+.age-gate-card{
+  width:min(430px,100%);padding:30px 26px;text-align:center;
+  background:linear-gradient(145deg,rgba(24,30,40,.98),rgba(10,13,19,.99));
+  border:1px solid rgba(255,255,255,.13);border-radius:20px;
+  box-shadow:0 30px 90px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.05);
+}
+.age-gate-icon{
+  width:62px;height:62px;margin:0 auto 18px;display:grid;place-items:center;
+  border-radius:18px;background:rgba(66,184,255,.10);
+  border:1px solid rgba(66,184,255,.22);color:var(--accent);
+  font-size:25px;font-weight:800;
+}
+.age-gate-card h2{
+  margin:0 0 10px;font-size:25px;letter-spacing:-.5px;
+}
+.age-gate-card p{
+  margin:0 auto 22px;color:var(--muted);font-size:14px;line-height:1.6;
+  max-width:350px;
+}
+.age-gate-actions{display:flex;gap:10px;justify-content:center}
+.age-gate-button{
+  min-width:125px;padding:11px 18px;border-radius:11px;cursor:pointer;
+  font:inherit;font-size:13px;font-weight:750;transition:.18s ease;
+}
+.age-gate-yes{
+  color:#fff;background:linear-gradient(145deg,#199de1,#178ee0);
+  border:1px solid rgba(255,255,255,.16);
+}
+.age-gate-no{
+  color:var(--text);background:#11161f;border:1px solid var(--line-strong);
+}
+.age-gate-button:hover{transform:translateY(-1px)}
+.age-gate-button:active{transform:translateY(0) scale(.98)}
+#ageGateDenied{
+  display:none;
+  position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;
+  padding:20px;background:#07090d;text-align:center;
+}
+.age-gate-denied-card{
+  width:min(430px,100%);padding:30px 26px;background:#11161f;
+  border:1px solid var(--line);border-radius:20px;
+}
+.age-gate-denied-card h2{margin:0 0 10px;font-size:23px}
+.age-gate-denied-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+body.age-locked{overflow:hidden}
+@media(max-width:620px){
+  .age-gate-card{padding:26px 20px}
+  .age-gate-actions{flex-direction:column}
+  .age-gate-button{width:100%}
+}
+
+</style>
+</head>
+
+<body class="age-locked">
+
+  <div id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageGateTitle">
+    <div class="age-gate-card">
+      <div class="age-gate-icon" aria-hidden="true">18+</div>
+      <h2 id="ageGateTitle">Age Verification</h2>
+      <p>This website contains age-restricted video content. You must be 18 or older to continue.</p>
+      <div class="age-gate-actions">
+        <button class="age-gate-button age-gate-yes" id="ageConfirm" type="button">I’m 18 or older</button>
+        <button class="age-gate-button age-gate-no" id="ageDecline" type="button">Leave</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ageGateDenied" role="dialog" aria-modal="true" aria-labelledby="ageDeniedTitle">
+    <div class="age-gate-denied-card">
+      <h2 id="ageDeniedTitle">Access unavailable</h2>
+      <p>You must be 18 or older to access this content.</p>
+    </div>
+  </div>
+
+  <div class="site">
+    <header class="header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="Home">
+          <span class="brand-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5.5v13l10-6.5-10-6.5z"></path>
+            </svg>
+          </span>
+          <span>Ghetto Media</span>
+        </a>
+        <div class="header-label">Simple video hosting</div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="player-layout">
+        <section class="player-column">
+          <div id="ad-container"><div id="ad-slot"></div></div>
+          <div id="histats-container" aria-hidden="true"></div>
+
+          <div class="player-card">
+            <div class="video-shell">
+              <video id="videoPlayer" class="preview" playsinline preload="metadata" controls></video>
+
+              <div class="video-overlay">
+                <div class="video-top-fade"></div>
+                <div class="video-bottom-fade"></div>
+              </div>
+
+              <div id="homeIcon" aria-hidden="true">
+                <svg viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="7" y="9" width="32" height="28" rx="3" fill="#263238"/>
+                  <path d="M10 27 L17 20 L24 27 L29 22 L36 28" fill="none"
+                        stroke="#65bddb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <button id="playButton" type="button" aria-label="Play video"></button>
+              <div id="loading" aria-label="Loading"></div>
+              <div id="duration">0:00</div>
+
+              <div id="errorPage">
+                <svg class="error-icon" viewBox="0 0 64 58" aria-hidden="true">
+                  <path d="M32 3 L61 54 H3 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+                  <line x1="32" y1="19" x2="32" y2="38" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="32" cy="46" r="3" fill="#fff"/>
+                </svg>
+                <h1>Video Not Found</h1>
+                <p>The video link is invalid or the video is currently unavailable.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="video-info">
+            <div class="eyebrow">Video</div>
+            <h1 class="video-title" id="videoTitle">Ghetto Media</h1>
+            <p class="video-description">Watch this video directly in your browser with fast, responsive playback.</p>
+            <div class="actions">
+              <button class="action-button" id="shareButton" type="button">Share</button>
+              <button class="action-button" id="copyButton" type="button" onclick="window.location.href='https://www.facebook.com/profile.php?id=61578016031735'">More Videos</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="side-column">
+          <div class="side-card">
+            <h2 class="side-title">About this video</h2>
+            <p class="side-text">Fast, responsive playback with a clean interface designed for desktop and mobile devices.</p>
+          </div>
+          <div class="side-card">
+            <div class="status">
+              <span class="status-dot"></span>
+              <span>Video player online</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="footer">Ghetto Media | © <span id="year"></span> All rights reserved</footer>
+  </div>
+
+<script>
+    (() => {
+      "use strict";
+
+      const path = window.location.pathname;
+      const match = path.match(/^\/([a-zA-Z0-9_-]+)\/?$/);
+
+      const videoPlayer = document.getElementById("videoPlayer");
+      const videoShell = document.querySelector(".video-shell");
+      const playButton = document.getElementById("playButton");
+      const homeIcon = document.getElementById("homeIcon");
+      const duration = document.getElementById("duration");
+      const loading = document.getElementById("loading");
+      const errorPage = document.getElementById("errorPage");
+      const adContainer = document.getElementById("ad-container");
+      const adSlot = document.getElementById("ad-slot");
+      const videoTitle = document.getElementById("videoTitle");
+      const shareButton = document.getElementById("shareButton");
+      const copyButton = document.getElementById("copyButton");
+      const year = document.getElementById("year");
+      const ageGate = document.getElementById("ageGate");
+      const ageConfirm = document.getElementById("ageConfirm");
+      const ageDecline = document.getElementById("ageDecline");
+      const ageGateDenied = document.getElementById("ageGateDenied");
+
+      const AGE_VERIFIED_KEY = "ageVerified18";
+
+      function isAgeVerified() {
+        return sessionStorage.getItem(AGE_VERIFIED_KEY) === "yes";
+      }
+
+      function unlockAgeGate() {
+        sessionStorage.setItem(AGE_VERIFIED_KEY, "yes");
+        ageGate.style.display = "none";
+        document.body.classList.remove("age-locked");
+      }
+
+      function denyAgeGate() {
+        ageGate.style.display = "none";
+        ageGateDenied.style.display = "flex";
+        document.body.classList.add("age-locked");
+        videoPlayer.pause();
+      }
+
+      if (isAgeVerified()) {
+        ageGate.style.display = "none";
+        document.body.classList.remove("age-locked");
+      }
+
+      ageConfirm.addEventListener("click", unlockAgeGate);
+      ageDecline.addEventListener("click", denyAgeGate);
+
+      year.textContent = new Date().getFullYear();
+
+      function formatDuration(seconds) {
+        if (!Number.isFinite(seconds) || seconds < 0) {
+          return "0:00";
+        }
+
+        const total = Math.floor(seconds);
+        const hours = Math.floor(total / 3600);
+        const minutes = Math.floor((total % 3600) / 60);
+        const secs = total % 60;
+
+        if (hours > 0) {
+          return `${hours}:${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        }
+
+        return `${minutes}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function showHome() {
+        videoPlayer.style.display = "none";
+        playButton.style.display = "none";
+        homeIcon.style.display = "flex";
+        duration.textContent = "0:00";
+        duration.style.display = "block";
+        errorPage.style.display = "none";
+        document.title = "Ghetto Media";
+      }
+
+      function showError() {
+        loading.style.display = "none";
+        videoPlayer.classList.add("preview");
+        playButton.style.display = "flex";
+        duration.textContent = "0:00";
+        errorPage.style.display = "flex";
+      }
+
+      function loadAdsterra() {
+        window.atOptions = {
+          key: "b8b4100c5833fa78db2d08dcd81af769",
+          format: "iframe",
+          height: 50,
+          width: 320,
+          params: {}
+        };
+
+        const script = document.createElement("script");
+        script.type = "text/javascript";
+        script.async = true;
+        script.src =
+          "https://www.highrevenueformat.com/b8b4100c5833fa78db2d08dcd81af769/invoke.js";
+
+        adSlot.appendChild(script);
+      }
+
+      function loadHistats() {
+        window._Hasync = window._Hasync || [];
+
+        window._Hasync.push([
+          "Histats.start",
+          "1,5047595,4,0,0,0,00010000"
+        ]);
+
+        window._Hasync.push([
+          "Histats.fasi",
+          "1"
+        ]);
+
+        window._Hasync.push([
+          "Histats.track_hits",
+          ""
+        ]);
+
+        const script = document.createElement("script");
+        script.type = "text/javascript";
+        script.async = true;
+        script.src = "https://s10.histats.com/js15_as.js";
+
+        document.getElementById("histats-container").appendChild(script);
+      }
+
+      let videoStarted = false;
+
+      function onVideoStarted(videoId) {
+        if (videoStarted) {
+          return;
+        }
+
+        videoStarted = true;
+
+        document.title = `Ghetto Player - ${videoId}`;
+
+        adContainer.style.display = "block";
+        loadAdsterra();
+        loadHistats();
+      }
+
+      if (path === "/" || path === "") {
+        showHome();
+      } else if (match) {
+        const videoId = match[1];
+        const videoUrl = `https://cdn.slicedrv.com/${videoId}.mp4`;
+
+        videoPlayer.style.display = "block";
+        playButton.style.display = "flex";
+        homeIcon.style.display = "none";
+        errorPage.style.display = "none";
+        duration.style.display = "block";
+        videoTitle.textContent = "Ghetto Media";
+
+        videoPlayer.classList.add("preview");
+        videoPlayer.src = videoUrl;
+        videoPlayer.load();
+
+        videoPlayer.addEventListener("loadedmetadata", () => {
+          duration.textContent = formatDuration(videoPlayer.duration);
+        });
+
+        videoPlayer.addEventListener("durationchange", () => {
+          if (Number.isFinite(videoPlayer.duration)) {
+            duration.textContent = formatDuration(videoPlayer.duration);
+          }
+        });
+
+        playButton.addEventListener("click", async () => {
+          if (!isAgeVerified()) {
+            ageGate.style.display = "flex";
+            document.body.classList.add("age-locked");
+            ageConfirm.focus();
+            return;
+          }
+
+          loading.style.display = "block";
+
+          try {
+            await videoPlayer.play();
+          } catch (error) {
+            console.log("Video play error:", error);
+            loading.style.display = "none";
+          }
+        });
+
+        videoPlayer.addEventListener("play", () => {
+        if (!isAgeVerified()) {
+          videoPlayer.pause();
+          ageGate.style.display = "flex";
+          document.body.classList.add("age-locked");
+          return;
+        }
+          loading.style.display = "none";
+          videoPlayer.classList.remove("preview");
+          playButton.style.display = "none";
+          duration.style.display = "none";
+          onVideoStarted(videoId);
+        });
+
+        videoPlayer.addEventListener("click", () => {
+          if (!isAgeVerified()) {
+            videoPlayer.pause();
+            ageGate.style.display = "flex";
+            document.body.classList.add("age-locked");
+            ageConfirm.focus();
+          }
+        });
+
+        videoPlayer.addEventListener("error", () => {
+          showError();
+          console.log("Video unavailable:", videoUrl);
+        });
+
+        shareButton.addEventListener("click", async () => {
+          try {
+            if (navigator.share) {
+              await navigator.share({
+                title: "Ghetto Media",
+                url: window.location.href
+              });
+            } else {
+              await navigator.clipboard.writeText(window.location.href);
+              shareButton.textContent = "Link copied";
+              setTimeout(() => {
+                shareButton.textContent = "Share";
+              }, 1600);
+            }
+          } catch (error) {
+            console.log("Share cancelled:", error);
+          }
+        });
+
+        copyButton.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+            copyButton.textContent = "Copied";
+            setTimeout(() => {
+              copyButton.textContent = "Copy link";
+            }, 1600);
+          } catch (error) {
+            console.log("Copy failed:", error);
+          }
+        });
+
+      } else {
+        videoPlayer.style.display = "none";
+        playButton.style.display = "none";
+        homeIcon.style.display = "none";
+        duration.style.display = "none";
+        errorPage.style.display = "flex";
+        document.title = "Video Not Found";
+      }
+    })();
+  </script>
+</body>
+</html>
