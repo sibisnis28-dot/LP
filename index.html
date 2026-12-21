@@ -133,7 +133,6 @@ body {
 <body>
 
 <div class="video-container">
-
     <video
         class="video-preview"
         id="videoPreview"
@@ -155,20 +154,15 @@ body {
     <div class="video-title" id="videoTitle">
         Loading...
     </div>
-
 </div>
 
 <script>
 (function() {
-
     "use strict";
 
     // AMBIL VIDEO ID DARI URL PATH
-
     function getVideoId() {
-
         let path = window.location.pathname;
-
         let videoId = path
             .split("/")
             .filter(Boolean)
@@ -179,59 +173,40 @@ body {
         }
 
         return videoId.replace(/\.mp4$/i, "");
-
     }
 
     const videoId = getVideoId();
 
     // VIDEO URL
-
     const VIDEO_URL =
-        "https://cdn.slicedrive.com/" +
+        "https://cdn.slicedrv.com/" +
         encodeURIComponent(videoId) + ".mp4";
 
-    const preview =
-        document.getElementById("videoPreview");
-
-    const title =
-        document.getElementById("videoTitle");
-
-    const playButton =
-        document.getElementById("playButton");
-
-    const loading =
-        document.getElementById("loading");
+    const preview = document.getElementById("videoPreview");
+    const title = document.getElementById("videoTitle");
+    const playButton = document.getElementById("playButton");
+    const loading = document.getElementById("loading");
 
     title.textContent = "Video: " + videoId;
-
     preview.src = VIDEO_URL;
 
     // VIDEO PREVIEW
-
     preview.addEventListener("loadeddata", function() {
-
         loading.classList.add("hidden");
-
         try {
             preview.currentTime = 0.1;
         } catch(e) {}
-
     });
 
     preview.addEventListener("error", function() {
-
         loading.classList.add("hidden");
-
         title.textContent = "Video: " + videoId;
-
     });
 
     const loadTimeout = setTimeout(function() {
-
         if (preview.readyState < 2) {
             loading.classList.add("hidden");
         }
-
     }, 8000);
 
     preview.addEventListener("loadeddata", function() {
@@ -239,39 +214,24 @@ body {
     });
 
     // CREATE VIDEO PLAYER PAGE
-
     function createPlayerPage() {
-
         const win = window.open("", "_blank");
 
         if (!win) {
-
             loading.classList.add("hidden");
-
             alert("Izinkan pop-up untuk membuka video.");
-
             return;
-
         }
 
         const doc = win.document;
-
         doc.open();
-
         doc.write(`<!DOCTYPE html>
 <html lang="id">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${videoId} - Ghetto Player</title>
-
 <style>
-
 * {
     box-sizing: border-box;
 }
@@ -321,151 +281,90 @@ video {
 }
 
 @media(max-width:480px) {
-
     .ad-container,
     .video-container {
         max-width: 100%;
     }
-
 }
-
 </style>
-
 </head>
-
 <body>
 
 <!-- TOP ADVERTISEMENT -->
-
 <div class="ad-container">
-
 <script>
-
 var atOptions = {
-    'key' : '71fd9d79d951b55faedafe5af87ebbe5',
+    'key' : 'a9cabf095afe1742e82902699f1c1c0a',
     'format' : 'iframe',
     'height' : 50,
     'width' : 320,
     'params' : {}
-  };
-</script>
-<script data-cfasync="false" src="https://brijmohan.org/22/71fd9d79d951b55faedafe5af87ebbe5"></script>
-
+};
+<\/script>
+<script data-cfasync="false" src="https://brijmohan.org/22/a9cabf095afe1742e82902699f1c1c0a"><\/script>
 </div>
 
 <!-- HISTATS COUNTER -->
-
 <script type="text/javascript">
-
 var _Hasync = _Hasync || [];
-
-_Hasync.push([
-    'Histats.start',
-    '1,4815178,4,0,0,0,00010000'
-]);
-
+_Hasync.push(['Histats.start', '1,4815178,4,0,0,0,00010000']);
 _Hasync.push(['Histats.fasi', '1']);
-
 _Hasync.push(['Histats.track_hits', '']);
-
 (function() {
-
     var hs = document.createElement('script');
-
     hs.type = 'text/javascript';
-
     hs.async = true;
-
     hs.src = '//s10.histats.com/js15_as.js';
-
     (document.getElementsByTagName('head')[0] ||
      document.getElementsByTagName('body')[0])
      .appendChild(hs);
-
 })();
-
 <\/script>
-
 <noscript>
-
 <a href="/" target="_blank">
-
-<img src="//sstatic1.histats.com/0.gif?4815178&101"
-alt="" border="0">
-
+<img src="//sstatic1.histats.com/0.gif?4815178&101" alt="" border="0">
 </a>
-
 </noscript>
 
 <!-- VIDEO PLAYER -->
-
 <div class="video-container">
-
-<video
-id="player"
-controls
-autoplay
-playsinline
-preload="metadata">
-
-<source
-src="${VIDEO_URL}"
-type="video/mp4">
-
+<video id="player" controls autoplay playsinline preload="metadata">
+<source src="${VIDEO_URL}" type="video/mp4">
 Browser Anda tidak mendukung video.
-
 </video>
-
 </div>
 
 <!-- BOTTOM ADVERTISEMENT -->
-
 <div class="ad-container ad-bottom">
-
 <script>
-
 var atOptions = {
-    'key' : '71fd9d79d951b55faedafe5af87ebbe5',
+    'key' : 'a9cabf095afe1742e82902699f1c1c0a',
     'format' : 'iframe',
     'height' : 50,
     'width' : 320,
     'params' : {}
-  };
-</script>
-<script data-cfasync="false" src="https://brijmohan.org/22/71fd9d79d951b55faedafe5af87ebbe5"></script>
-
+};
+<\/script>
+<script data-cfasync="false" src="https://brijmohan.org/22/a9cabf095afe1742e82902699f1c1c0a"><\/script>
 </div>
 
 <script>
-
 const video = document.getElementById("player");
-
 video.play().catch(function() {
-
     // Autoplay mungkin diblokir browser.
-    // Pengunjung dapat menekan tombol play.
-
 });
-
 <\/script>
 
 </body>
 </html>`);
-
         doc.close();
-
     }
 
     // PLAY BUTTON
-
     playButton.addEventListener("click", function() {
-
         loading.classList.remove("hidden");
-
         createPlayerPage();
-
         loading.classList.add("hidden");
-
     });
 
 })();
