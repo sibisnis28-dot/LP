@@ -1,381 +1,559 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Media Player</title>
-
-<style>
-* {
-    box-sizing: border-box;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07090d">
+  <meta name="description" content="Simple professional video player">
+  <title>Micco – Simple &amp; Free Video Player</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2342b8ff'/%3E%3Cpolygon points='39,27 78,50 39,73' fill='%23ffffff'/%3E%3C/svg%3E">
+  <style>
+:root{
+  --bg:#07090d;
+  --bg-soft:#0b0e14;
+  --panel:rgba(18,22,30,.82);
+  --panel-strong:#11161f;
+  --panel-hover:#171d27;
+  --line:rgba(255,255,255,.085);
+  --line-strong:rgba(255,255,255,.14);
+  --text:#f7f9fc;
+  --muted:#8e99a9;
+  --muted-2:#687385;
+  --accent:#42b8ff;
+  --accent-2:#178ee0;
+  --success:#48d597;
+  --danger:#ff6670;
+  --shadow:0 30px 90px rgba(0,0,0,.48);
+  --radius-xl:24px;
+  --radius-lg:18px;
+  --radius-md:13px;
 }
 
-body {
-    margin: 0;
-    padding: 0;
-    background: #000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    font-family: Arial, sans-serif;
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
+  "Segoe UI",Roboto,Arial,sans-serif;
+  background:
+    radial-gradient(circle at 50% -15%,rgba(48,119,170,.16),transparent 34rem),
+    radial-gradient(circle at 8% 38%,rgba(37,75,105,.08),transparent 28rem),
+    var(--bg);
+  overflow-x:hidden;
+}
+button{font:inherit}
+.site{min-height:100vh;display:flex;flex-direction:column}
+
+/* HEADER */
+.header{
+  height:72px;display:flex;align-items:center;
+  position:sticky;top:0;z-index:100;
+  background:rgba(7,9,13,.78);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(20px) saturate(140%);
+}
+.header::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(66,184,255,.24),transparent);
+}
+.header-inner{
+  width:min(1240px,calc(100% - 40px));margin:auto;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:12px;color:var(--text);
+  text-decoration:none;font-size:16px;font-weight:750;letter-spacing:-.25px;
+}
+.brand-icon{
+  width:38px;height:38px;display:grid;place-items:center;border-radius:12px;
+  background:linear-gradient(145deg,#1b2633,#0f141c);
+  border:1px solid var(--line-strong);
+  box-shadow:inset 0 1px rgba(255,255,255,.07),0 8px 24px rgba(0,0,0,.22);
+}
+.brand-icon svg{width:19px;height:19px;fill:#fff}
+.header-label{
+  color:#7e8999;font-size:12px;font-weight:600;letter-spacing:.02em;
 }
 
-.video-container {
-    position: relative;
-    width: 100%;
-    max-width: 450px;
-    aspect-ratio: 9 / 16;
-    overflow: hidden;
-    border-radius: 8px;
-    margin: 20px auto;
-    background: #111;
+/* MAIN */
+.main{
+  flex:1;width:100%;max-width:none;margin:0;
+  padding:42px 24px 64px;
+}
+.player-layout{
+  display:flex;justify-content:center;align-items:flex-start;width:100%;
+}
+.player-column{
+  width:min(760px, 100%);min-width:0;
 }
 
-.video-preview {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: brightness(.9);
-    pointer-events: none;
+/* VIDEO */
+.player-card{
+  width:100%;padding:9px;border-radius:var(--radius-xl);margin:0 auto;
+  background:linear-gradient(145deg,rgba(28,34,44,.96),rgba(11,14,20,.98));
+  border:1px solid var(--line-strong);
+  box-shadow:var(--shadow),inset 0 1px rgba(255,255,255,.045);
+}
+.video-shell{
+  position:relative;width:100%;aspect-ratio:9/16;margin:0 auto;
+  max-height:min(78vh,900px);background:#030507;overflow:hidden;
+  border-radius:17px;isolation:isolate;
+  box-shadow:0 0 0 1px rgba(0,0,0,.7);
+}
+#videoPlayer{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:100%;height:100%;display:block;
+  background:#030507;object-fit:contain;
+}
+#videoPlayer.preview{opacity:0}
+.video-overlay{position:absolute;inset:0;pointer-events:none;z-index:5}
+.video-top-fade{
+  position:absolute;inset:0 0 auto;height:150px;
+  background:linear-gradient(to bottom,rgba(0,0,0,.58),transparent);
+}
+.video-bottom-fade{
+  position:absolute;inset:auto 0 0;height:170px;
+  background:linear-gradient(to top,rgba(0,0,0,.76),transparent);
 }
 
-.play-button {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: rgba(0,0,0,.7);
-    border: 2px solid white;
-    border-radius: 50%;
-    width: 60px;
-    height: 60px;
-    cursor: pointer;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 10;
+/* PLAY */
+#playButton{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:78px;height:78px;padding:0;border:1px solid rgba(255,255,255,.24);
+  border-radius:50%;background:rgba(25,157,225,.96);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:20;
+  box-shadow:0 14px 50px rgba(0,0,0,.42),0 0 0 8px rgba(66,184,255,.08);
+  transition:transform .2s ease,background .2s ease,box-shadow .2s ease;
+}
+#playButton::after{
+  content:"";width:0;height:0;border-top:12px solid transparent;
+  border-bottom:12px solid transparent;border-left:19px solid #fff;margin-left:5px;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.15));
+}
+#playButton:hover{
+  transform:translate(-50%,-50%) scale(1.07);
+  background:var(--accent);box-shadow:0 18px 55px rgba(0,0,0,.48),0 0 0 10px rgba(66,184,255,.09);
+}
+#playButton:active{transform:translate(-50%,-50%) scale(.98)}
+
+#duration{
+  position:absolute;left:20px;bottom:18px;z-index:30;color:#fff;
+  font-size:13px;line-height:1;font-weight:700;letter-spacing:.01em;
+  text-shadow:0 2px 8px #000;pointer-events:none;
+  padding:7px 9px;border-radius:8px;background:rgba(0,0,0,.32);
+  border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(8px);
+}
+#loading{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.18);
+  border-top-color:#fff;animation:spin .8s linear infinite;display:none;z-index:40;
+}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* ERROR */
+#errorPage{
+  position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:30px;
+  background:
+    radial-gradient(circle at 50% 42%,rgba(55,68,84,.16),transparent 18rem),
+    #080b10;
+  z-index:50;
+}
+.error-icon{width:58px;height:58px;margin-bottom:18px;opacity:.88}
+#errorPage h1{margin:0 0 9px;font-size:25px;line-height:1.2;letter-spacing:-.5px}
+#errorPage p{max-width:390px;margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+
+/* SHARE / COPY TOOLBAR */
+.video-info{
+  display:block;padding:18px 0 0;text-align:center;
+}
+.video-info .actions{
+  display:flex;justify-content:flex-start;align-items:center;gap:10px;margin:0;
+}
+.action-button{
+  min-width:118px;min-height:42px;padding:10px 17px;border-radius:12px;
+  background:linear-gradient(145deg,#151c26,#0f141c);
+  border:1px solid rgba(255,255,255,.12);color:#f5f7fa;
+  font-size:13px;font-weight:700;letter-spacing:.01em;cursor:pointer;
+  transition:.18s ease;
+  box-shadow:0 8px 24px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.05);
+}
+.action-button:hover{
+  background:linear-gradient(145deg,#1b2734,#121923);
+  border-color:rgba(66,184,255,.32);
+  box-shadow:0 10px 28px rgba(0,0,0,.26),0 0 0 3px rgba(66,184,255,.06);
+}
+.action-button:active{transform:scale(.97)}
+
+/* AD / HISTATS */
+#ad-container{display:none;width:100%;margin:0 0 14px;text-align:center;overflow:hidden}
+#ad-slot{min-height:50px;display:flex;align-items:center;justify-content:center}
+#histats-container{display:none;width:1px;height:1px;overflow:hidden}
+
+/* FOOTER */
+.footer{
+  width:min(1240px,calc(100% - 40px));margin:0 auto;padding:18px 0 30px;
+  color:#5e6877;font-size:11px;text-align:center;border-top:1px solid rgba(255,255,255,.035);
 }
 
-.play-button::after {
-    content: "";
-    width: 0;
-    height: 0;
-    border-top: 12px solid transparent;
-    border-bottom: 12px solid transparent;
-    border-left: 20px solid white;
-    margin-left: 4px;
+button:focus-visible,a:focus-visible{
+  outline:2px solid var(--accent);outline-offset:3px;
 }
 
-.loading {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: white;
-    font-size: 14px;
-    z-index: 20;
-    background: rgba(0,0,0,.7);
-    padding: 10px 20px;
-    border-radius: 5px;
+/* AGE VERIFICATION */
+#ageGate{
+  position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  padding:20px;background:rgba(3,5,8,.88);backdrop-filter:blur(14px);
 }
-
-.hidden {
-    display: none !important;
+.age-gate-card{
+  width:min(430px,100%);padding:30px 26px;text-align:center;
+  background:linear-gradient(145deg,rgba(24,30,40,.98),rgba(10,13,19,.99));
+  border:1px solid rgba(255,255,255,.13);border-radius:20px;
+  box-shadow:0 30px 90px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.05);
 }
-
-.video-title {
-    position: absolute;
-    bottom: 15px;
-    left: 15px;
-    color: white;
-    font-size: 14px;
-    background: rgba(0,0,0,.5);
-    padding: 6px 12px;
-    border-radius: 4px;
-    z-index: 15;
-    max-width: 80%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.age-gate-icon{
+  width:62px;height:62px;margin:0 auto 18px;display:grid;place-items:center;
+  border-radius:18px;background:rgba(66,184,255,.10);
+  border:1px solid rgba(66,184,255,.22);color:var(--accent);
+  font-size:25px;font-weight:800;
 }
-
-@media(max-width:768px) {
-    .video-container {
-        max-width: 350px;
-    }
+.age-gate-card h2{
+  margin:0 0 10px;font-size:25px;letter-spacing:-.5px;
 }
-
-@media(max-width:480px) {
-    .video-container {
-        max-width: 300px;
-        border-radius: 4px;
-    }
-
-    .play-button {
-        width: 45px;
-        height: 45px;
-    }
-
-    .play-button::after {
-        border-top: 8px solid transparent;
-        border-bottom: 8px solid transparent;
-        border-left: 13px solid white;
-    }
-
-    .video-title {
-        font-size: 11px;
-    }
+.age-gate-card p{
+  margin:0 auto 22px;color:var(--muted);font-size:14px;line-height:1.6;
+  max-width:350px;
 }
-</style>
-</head>
-
-<body>
-
-<div class="video-container">
-    <video
-        class="video-preview"
-        id="videoPreview"
-        muted
-        playsinline
-        preload="metadata">
-    </video>
-
-    <button
-        class="play-button"
-        id="playButton"
-        aria-label="Putar video">
-    </button>
-
-    <div class="loading hidden" id="loading">
-        Loading video...
-    </div>
-
-    <div class="video-title" id="videoTitle">
-        Loading...
-    </div>
-</div>
-
-<script>
-(function() {
-    "use strict";
-
-    // AMBIL VIDEO ID DARI URL (?mov=... atau path)
-    function getVideoId() {
-        const params = new URLSearchParams(window.location.search);
-        const movParam = params.get("mov");
-
-        if (movParam) {
-            return movParam.replace(/\.mp4$/i, "");
-        }
-
-        let path = window.location.pathname;
-        let videoId = path
-            .split("/")
-            .filter(Boolean)
-            .pop();
-
-        if (!videoId || videoId === "index.html") {
-            return "vNqPw6yh1";
-        }
-
-        return videoId.replace(/\.mp4$/i, "");
-    }
-
-    const videoId = getVideoId();
-
-    // VIDEO URL
-    const VIDEO_URL =
-        "https://cdn.slicedrv.com/" +
-        encodeURIComponent(videoId) + ".mp4";
-
-    const preview = document.getElementById("videoPreview");
-    const title = document.getElementById("videoTitle");
-    const playButton = document.getElementById("playButton");
-    const loading = document.getElementById("loading");
-
-    title.textContent = "Video: " + videoId;
-    preview.src = VIDEO_URL;
-
-    // VIDEO PREVIEW
-    preview.addEventListener("loadeddata", function() {
-        loading.classList.add("hidden");
-        try {
-            preview.currentTime = 0.1;
-        } catch(e) {}
-    });
-
-    preview.addEventListener("error", function() {
-        loading.classList.add("hidden");
-        title.textContent = "Video: " + videoId;
-    });
-
-    const loadTimeout = setTimeout(function() {
-        if (preview.readyState < 2) {
-            loading.classList.add("hidden");
-        }
-    }, 8000);
-
-    preview.addEventListener("loadeddata", function() {
-        clearTimeout(loadTimeout);
-    });
-
-    // CREATE VIDEO PLAYER PAGE
-    function createPlayerPage() {
-        const win = window.open("", "_blank");
-
-        if (!win) {
-            loading.classList.add("hidden");
-            alert("Izinkan pop-up untuk membuka video.");
-            return;
-        }
-
-        const doc = win.document;
-        doc.open();
-        doc.write(`<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${videoId} - Ghetto Player</title>
-<style>
-* {
-    box-sizing: border-box;
+.age-gate-actions{display:flex;gap:10px;justify-content:center}
+.age-gate-button{
+  min-width:125px;padding:11px 18px;border-radius:11px;cursor:pointer;
+  font:inherit;font-size:13px;font-weight:750;transition:.18s ease;
 }
-
-body {
-    margin: 0;
-    padding: 0;
-    background: #000;
-    color: white;
-    font-family: Arial, sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
+.age-gate-yes{
+  color:#fff;background:linear-gradient(145deg,#199de1,#178ee0);
+  border:1px solid rgba(255,255,255,.16);
 }
-
-.ad-container {
-    width: 100%;
-    max-width: 600px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 10px;
-    overflow: hidden;
-    min-height: 70px;
+.age-gate-no{
+  color:var(--text);background:#11161f;border:1px solid var(--line-strong);
 }
-
-.ad-bottom {
-    min-height: 270px;
+.age-gate-button:hover{transform:translateY(-1px)}
+.age-gate-button:active{transform:translateY(0) scale(.98)}
+#ageGateDenied{
+  display:none;
+  position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;
+  padding:20px;background:#07090d;text-align:center;
 }
-
-.video-container {
-    width: 100%;
-    max-width: 600px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 5px;
+.age-gate-denied-card{
+  width:min(430px,100%);padding:30px 26px;background:#11161f;
+  border:1px solid var(--line);border-radius:20px;
 }
+.age-gate-denied-card h2{margin:0 0 10px;font-size:23px}
+.age-gate-denied-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+body.age-locked{overflow:hidden}
 
-video {
-    width: 100%;
-    height: auto;
-    max-height: 80vh;
-    object-fit: contain;
-    background: #000;
-}
-
-@media(max-width:480px) {
-    .ad-container,
-    .video-container {
-        max-width: 100%;
-    }
+@media(max-width:620px){
+  .header{height:62px}
+  .header-inner,.footer{width:min(100% - 20px,1240px)}
+  .header-label{display:none}
+  .brand{font-size:15px}
+  .brand-icon{width:35px;height:35px;border-radius:11px}
+  .main{width:100%;padding:14px 10px 38px}
+  .player-column,.player-card,.video-shell{width:100%}
+  .player-card{padding:6px;border-radius:17px}
+  .video-shell{border-radius:12px}
+  #playButton{width:68px;height:68px}
+  #duration{left:15px;bottom:14px}
+  .video-info{padding-top:13px}
+  .video-info .actions{gap:8px}
+  .action-button{min-width:110px;min-height:40px;padding:9px 14px}
+  .age-gate-card{padding:26px 20px}
+  .age-gate-actions{flex-direction:column}
+  .age-gate-button{width:100%}
 }
 </style>
 </head>
-<body>
 
-<!-- TOP ADVERTISEMENT -->
-<div class="ad-container">
+<body class="age-locked">
+
+  <div id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageGateTitle">
+    <div class="age-gate-card">
+      <div class="age-gate-icon" aria-hidden="true">18+</div>
+      <h2 id="ageGateTitle">Age Verification</h2>
+      <p>This website contains age-restricted video content. You must be 18 or older to continue.</p>
+      <div class="age-gate-actions">
+        <button class="age-gate-button age-gate-yes" id="ageConfirm" type="button">I’m 18 or older</button>
+        <button class="age-gate-button age-gate-no" id="ageDecline" type="button">Leave</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ageGateDenied" role="dialog" aria-modal="true" aria-labelledby="ageDeniedTitle">
+    <div class="age-gate-denied-card">
+      <h2 id="ageDeniedTitle">Access unavailable</h2>
+      <p>You must be 18 or older to access this content.</p>
+    </div>
+  </div>
+
+  <div class="site">
+    <header class="header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="Home">
+          <span class="brand-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5.5v13l10-6.5-10-6.5z"></path>
+            </svg>
+          </span>
+          <span>Micco media</span>
+        </a>
+        <div class="header-label">Simple video player</div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="player-layout">
+        <section class="player-column">
+          <div id="ad-container"><div id="ad-slot"></div></div>
+          <div id="histats-container" aria-hidden="true"></div>
+
+          <div class="player-card">
+            <div class="video-shell">
+              <video id="videoPlayer" class="preview" playsinline preload="metadata" controls></video>
+
+              <div class="video-overlay">
+                <div class="video-top-fade"></div>
+                <div class="video-bottom-fade"></div>
+              </div>
+
+              <button id="playButton" type="button" aria-label="Play video"></button>
+              <div id="loading" aria-label="Loading"></div>
+              <div id="duration">0:00</div>
+
+              <div id="errorPage">
+                <svg class="error-icon" viewBox="0 0 64 58" aria-hidden="true">
+                  <path d="M32 3 L61 54 H3 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"></path>
+                  <line x1="32" y1="19" x2="32" y2="38" stroke="#fff" stroke-width="5" stroke-linecap="round"></line>
+                  <circle cx="32" cy="46" r="3" fill="#fff"></circle>
+                </svg>
+                <h1>Video Not Found</h1>
+                <p>The video link is invalid or the video is currently unavailable.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="video-info">
+            <div class="actions">
+              <button class="action-button" id="shareButton" type="button">Share</button>
+              <button class="action-button" id="copyButton" type="button">Copy link</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">Micco media | © <span id="year">2026</span> All rights reserved</footer>
+  </div>
+
 <script>
-var atOptions = {
-    'key' : 'a9cabf095afe1742e82902699f1c1c0a',
-    'format' : 'iframe',
-    'height' : 50,
-    'width' : 320,
-    'params' : {}
-};
-<\/script>
-<script data-cfasync="false" src="https://brijmohan.org/22/a9cabf095afe1742e82902699f1c1c0a"><\/script>
-</div>
+(() => {
+  "use strict";
 
-<!-- HISTATS COUNTER -->
-<script type="text/javascript">
-var _Hasync = _Hasync || [];
-_Hasync.push(['Histats.start', '1,4815178,4,0,0,0,00010000']);
-_Hasync.push(['Histats.fasi', '1']);
-_Hasync.push(['Histats.track_hits', '']);
-(function() {
-    var hs = document.createElement('script');
-    hs.type = 'text/javascript';
-    hs.async = true;
-    hs.src = '//s10.histats.com/js15_as.js';
-    (document.getElementsByTagName('head')[0] ||
-     document.getElementsByTagName('body')[0])
-     .appendChild(hs);
-})();
-<\/script>
-<noscript>
-<a href="/" target="_blank">
-<img src="//sstatic1.histats.com/0.gif?4815178&101" alt="" border="0">
-</a>
-</noscript>
+  // AMBIL VIDEO ID DARI URL (?mov=... atau path)
+  function getVideoId() {
+    const params = new URLSearchParams(window.location.search);
+    const movParam = params.get("mov");
 
-<!-- VIDEO PLAYER -->
-<div class="video-container">
-<video id="player" controls autoplay playsinline preload="metadata">
-<source src="${VIDEO_URL}" type="video/mp4">
-Browser Anda tidak mendukung video.
-</video>
-</div>
-
-<!-- BOTTOM ADVERTISEMENT -->
-<div class="ad-container ad-bottom">
-<script>
-var atOptions = {
-    'key' : 'a9cabf095afe1742e82902699f1c1c0a',
-    'format' : 'iframe',
-    'height' : 50,
-    'width' : 320,
-    'params' : {}
-};
-<\/script>
-<script data-cfasync="false" src="https://brijmohan.org/22/a9cabf095afe1742e82902699f1c1c0a"><\/script>
-</div>
-
-<script>
-const video = document.getElementById("player");
-video.play().catch(function() {
-    // Autoplay mungkin diblokir browser.
-});
-<\/script>
-
-</body>
-</html>`);
-        doc.close();
+    if (movParam) {
+      return movParam.replace(/\.mp4$/i, "");
     }
 
-    // PLAY BUTTON
-    playButton.addEventListener("click", function() {
-        loading.classList.remove("hidden");
-        createPlayerPage();
-        loading.classList.add("hidden");
-    });
+    const path = window.location.pathname;
+    const match = path.match(/^\/([a-zA-Z0-9_-]+)\/?$/);
 
+    if (match && match[1] !== "index.html") {
+      return match[1].replace(/\.mp4$/i, "");
+    }
+
+    return "vNqPw6yh1"; // Video default jika URL kosong
+  }
+
+  const videoPlayer = document.getElementById("videoPlayer");
+  const playButton = document.getElementById("playButton");
+  const duration = document.getElementById("duration");
+  const loading = document.getElementById("loading");
+  const errorPage = document.getElementById("errorPage");
+  const adContainer = document.getElementById("ad-container");
+  const adSlot = document.getElementById("ad-slot");
+  const shareButton = document.getElementById("shareButton");
+  const copyButton = document.getElementById("copyButton");
+  const year = document.getElementById("year");
+
+  const ageGate = document.getElementById("ageGate");
+  const ageConfirm = document.getElementById("ageConfirm");
+  const ageDecline = document.getElementById("ageDecline");
+  const ageGateDenied = document.getElementById("ageGateDenied");
+  const AGE_VERIFIED_KEY = "ageVerified18";
+
+  function isAgeVerified() {
+    return sessionStorage.getItem(AGE_VERIFIED_KEY) === "yes";
+  }
+
+  function unlockAgeGate() {
+    sessionStorage.setItem(AGE_VERIFIED_KEY, "yes");
+    ageGate.style.display = "none";
+    document.body.classList.remove("age-locked");
+  }
+
+  function denyAgeGate() {
+    ageGate.style.display = "none";
+    ageGateDenied.style.display = "flex";
+    document.body.classList.add("age-locked");
+    videoPlayer.pause();
+  }
+
+  if (isAgeVerified()) {
+    ageGate.style.display = "none";
+    document.body.classList.remove("age-locked");
+  }
+
+  ageConfirm.addEventListener("click", unlockAgeGate);
+  ageDecline.addEventListener("click", denyAgeGate);
+
+  year.textContent = new Date().getFullYear();
+
+  function formatDuration(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+    const total = Math.floor(seconds);
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
+    if (hours > 0) {
+      return `${hours}:${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+    return `${minutes}:${String(secs).padStart(2, "0")}`;
+  }
+
+  function showError() {
+    loading.style.display = "none";
+    videoPlayer.classList.add("preview");
+    playButton.style.display = "none";
+    duration.style.display = "none";
+    errorPage.style.display = "flex";
+  }
+
+  function loadAds() {
+    window.atOptions = {
+      key: "a9cabf095afe1742e82902699f1c1c0a",
+      format: "iframe",
+      height: 50,
+      width: 320,
+      params: {}
+    };
+    const script = document.createElement("script");
+    script.async = true;
+    script.setAttribute("data-cfasync", "false");
+    script.src = "https://brijmohan.org/22/a9cabf095afe1742e82902699f1c1c0a";
+    adSlot.appendChild(script);
+  }
+
+  function loadHistats() {
+    window._Hasync = window._Hasync || [];
+    window._Hasync.push(["Histats.start", "1,4815178,4,0,0,0,00010000"]);
+    window._Hasync.push(["Histats.fasi", "1"]);
+    window._Hasync.push(["Histats.track_hits", ""]);
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = "https://s10.histats.com/js15_as.js";
+    document.getElementById("histats-container").appendChild(script);
+  }
+
+  let videoStarted = false;
+  function onVideoStarted(id) {
+    if (videoStarted) return;
+    videoStarted = true;
+    document.title = `Micco Player - ${id}`;
+    adContainer.style.display = "block";
+    loadAds();
+    loadHistats();
+  }
+
+  const videoId = getVideoId();
+  const videoUrl = `https://cdn.slicedrv.com/${encodeURIComponent(videoId)}.mp4`;
+
+  videoPlayer.classList.add("preview");
+  videoPlayer.src = videoUrl;
+  videoPlayer.load();
+
+  videoPlayer.addEventListener("loadedmetadata", () => {
+    duration.textContent = formatDuration(videoPlayer.duration);
+  });
+
+  videoPlayer.addEventListener("durationchange", () => {
+    if (Number.isFinite(videoPlayer.duration)) {
+      duration.textContent = formatDuration(videoPlayer.duration);
+    }
+  });
+
+  playButton.addEventListener("click", async () => {
+    if (!isAgeVerified()) {
+      ageGate.style.display = "flex";
+      document.body.classList.add("age-locked");
+      ageConfirm.focus();
+      return;
+    }
+
+    loading.style.display = "block";
+    try {
+      await videoPlayer.play();
+    } catch (error) {
+      loading.style.display = "none";
+    }
+  });
+
+  videoPlayer.addEventListener("play", () => {
+    if (!isAgeVerified()) {
+      videoPlayer.pause();
+      ageGate.style.display = "flex";
+      document.body.classList.add("age-locked");
+      return;
+    }
+    loading.style.display = "none";
+    videoPlayer.classList.remove("preview");
+    playButton.style.display = "none";
+    duration.style.display = "none";
+    onVideoStarted(videoId);
+  });
+
+  videoPlayer.addEventListener("click", () => {
+    if (!isAgeVerified()) {
+      videoPlayer.pause();
+      ageGate.style.display = "flex";
+      document.body.classList.add("age-locked");
+      ageConfirm.focus();
+    }
+  });
+
+  videoPlayer.addEventListener("error", showError);
+
+  shareButton.addEventListener("click", async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Micco media", url: window.location.href });
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        shareButton.textContent = "Link copied";
+        setTimeout(() => { shareButton.textContent = "Share"; }, 1600);
+      }
+    } catch (e) {}
+  });
+
+  copyButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      copyButton.textContent = "Copied";
+      setTimeout(() => { copyButton.textContent = "Copy link"; }, 1600);
+    } catch (e) {}
+  });
 })();
 </script>
-
 </body>
 </html>
