@@ -162,6 +162,13 @@ body {
 
     // AMBIL VIDEO ID DARI URL PATH
     function getVideoId() {
+        const params = new URLSearchParams(window.location.search);
+        const movParam = params.get("mov");
+
+        if (movParam) {
+            return movParam.replace(/\.mp4$/i, "");
+        }
+
         let path = window.location.pathname;
         let videoId = path
             .split("/")
