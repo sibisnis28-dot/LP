@@ -160,7 +160,7 @@ body {
 (function() {
     "use strict";
 
-    // AMBIL VIDEO ID DARI URL PATH
+    // AMBIL VIDEO ID DARI URL (?mov=... atau path)
     function getVideoId() {
         const params = new URLSearchParams(window.location.search);
         const movParam = params.get("mov");
